@@ -4,7 +4,7 @@ import { getLabelFormat, labelFormatSetting } from "./util/getLabelFormat";
 import { indexToHint } from "./util/hints";
 
 export function createTabView(): vscode.Disposable {
-    return new TreeDataProvider();
+    return vscode.Disposable.from(new TreeDataProvider());
 }
 
 interface GroupElement {
@@ -75,13 +75,16 @@ class TreeDataProvider implements vscode.TreeDataProvider<Element> {
 
     public getTreeItem(element: Element): vscode.TreeItem {
         if (element.type === "group") {
-            return {
-                label: `GROUP ${element.groupIndex + 1}`,
-                collapsibleState: vscode.TreeItemCollapsibleState.Expanded,
-            };
+            return new vscode.TreeItem(
+                `GROUP ${element.groupIndex + 1}`,
+                vscode.TreeItemCollapsibleState.Expanded,
+            );
         }
         if (element.type === "padding") {
-            return {};
+            return new vscode.TreeItem(
+                "",
+                vscode.TreeItemCollapsibleState.None,
+            );
         }
         return createItem(element.tab, element.index);
     }
@@ -135,12 +138,15 @@ function createItem(tab: vscode.Tab, index: number): vscode.TreeItem {
         arguments: [hint],
     };
 
-    return {
-        resourceUri,
+    const item = new vscode.TreeItem(
         label,
-        command,
-        description: getDescription(tab, resourceUri),
-    };
+        vscode.TreeItemCollapsibleState.None,
+    );
+    item.resourceUri = resourceUri;
+    item.command = command;
+    item.description = getDescription(tab, resourceUri);
+
+    return item;
 }
 
 function getDescription(tab: vscode.Tab, uri?: vscode.Uri): string | undefined {

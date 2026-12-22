@@ -1,10 +1,6 @@
-import type {
-    CompletionItem,
-    CompletionItemProvider,
-    Position,
-    TextDocument,
-} from "vscode";
+import type { CompletionItemProvider, Position, TextDocument } from "vscode";
 import {
+    CompletionItem,
     CompletionItemKind,
     Disposable,
     Range,
@@ -62,11 +58,11 @@ abstract class TalonBaseCompletionProvider implements LanguageCompletionProvider
                 ? CompletionItemKind.Function
                 : CompletionItemKind.Value;
 
-        return Array.from(new Set(values)).map((label) => ({
-            kind,
-            range,
-            label,
-        }));
+        return Array.from(new Set(values)).map((label) => {
+            const item = new CompletionItem(label, kind);
+            item.range = range;
+            return item;
+        });
     }
 
     protected abstract getPrefixAtPosition(
@@ -143,12 +139,15 @@ class SnippetCompletionProvider implements LanguageCompletionProvider {
 
         return fields
             .filter((f) => f.startsWith(prefix))
-            .map((field) => ({
-                kind: CompletionItemKind.Field,
-                range,
-                label: field,
-                insertText: `${field}: `,
-            }));
+            .map((field) => {
+                const item = new CompletionItem(
+                    field,
+                    CompletionItemKind.Field,
+                );
+                item.range = range;
+                item.insertText = `${field}: `;
+                return item;
+            });
     }
 }
 
