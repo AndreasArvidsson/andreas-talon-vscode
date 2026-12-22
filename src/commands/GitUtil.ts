@@ -192,10 +192,22 @@ function getCommit(repository: Repository): string {
     return commit;
 }
 
-function cleanGitUrl(url: string): string {
+export function cleanGitUrl(url: string): string {
     let cleanedUrl = url;
     if (cleanedUrl.startsWith("git@")) {
-        cleanedUrl = cleanedUrl.replace(":", "/").replace("git@", "https://");
+        cleanedUrl = cleanedUrl
+            .replace(":", "/")
+            .replace("git@ssh.", "https://")
+            .replace("git@", "https://");
+    } else if (cleanedUrl.startsWith("ssh://")) {
+        const sshUrl = URL.parse(cleanedUrl);
+        if (sshUrl != null) {
+            const hostname = sshUrl.hostname
+                .replace(/^ssh\.github\.com$/iu, "github.com")
+                .replace(/^(?:altssh|ssh)\.bitbucket\.org$/iu, "bitbucket.org");
+            const pathname = sshUrl.pathname.replace(/\/$/u, "");
+            cleanedUrl = `https://${hostname}${pathname}`;
+        }
     }
     if (cleanedUrl.endsWith(".git")) {
         cleanedUrl = cleanedUrl.slice(0, -4);
