@@ -2,6 +2,7 @@
     "[talon][talon-list][snippet][scm]": {
         "editor.defaultFormatter": "AndreasArvidsson.andreas-talon"
     },
+    "debug.javascript.enableNetworkView": false,
     "editor.defaultFormatter": "oxc.oxc-vscode",
     "oxc.configPath": "./oxlint.config.mts"
 }
